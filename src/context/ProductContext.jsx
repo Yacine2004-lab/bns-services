@@ -11,7 +11,7 @@ export function ProductProvider({ children }) {
   useEffect(() => {
     async function loadProducts() {
       try {
-        const res = await productsApi.getAll({ limit: 200 })
+        const res = await productsApi.getAll({ limit: 'all' })
         setProducts(res.data || [])
       } catch (err) {
         logError('Erreur chargement produits :', err)
@@ -46,7 +46,7 @@ export function ProductProvider({ children }) {
   // Rafraîchir les produits depuis l'API
   const refreshProducts = useCallback(async () => {
     try {
-      const res = await productsApi.getAll({ limit: 200 })
+      const res = await productsApi.getAll({ limit: 'all' })
       setProducts(res.data || [])
     } catch (err) {
       logError('Erreur rafraîchissement produits :', err)

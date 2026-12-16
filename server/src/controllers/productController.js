@@ -73,9 +73,10 @@ export async function getProducts(req, res, next) {
       limit = 50,
     } = req.query
 
+    const fetchAll = String(limit).toLowerCase() === 'all'
     const pageNumber = Math.max(1, parseInt(page) || 1)
-    const limitNumber = Math.max(1, Math.min(100, parseInt(limit) || 50))
-    const skip = (pageNumber - 1) * limitNumber
+    const limitNumber = fetchAll ? 50 : Math.max(1, Math.min(100, parseInt(limit) || 50))
+    const skip = fetchAll ? 0 : (pageNumber - 1) * limitNumber
 
     // Construction dynamique de la clause WHERE
     const where = {}
@@ -141,8 +142,7 @@ export async function getProducts(req, res, next) {
           subCategory: { select: { id: true, name: true, slug: true } },
         },
         orderBy,
-        skip,
-        take: limitNumber,
+        ...(fetchAll ? {} : { skip, take: limitNumber }),
       }),
       prisma.product.count({ where }),
     ])
@@ -154,7 +154,7 @@ export async function getProducts(req, res, next) {
       count: formattedProducts.length,
       total: totalCount,
       page: pageNumber,
-      totalPages: Math.ceil(totalCount / limitNumber),
+      totalPages: fetchAll ? 1 : Math.ceil(totalCount / limitNumber),
       data: formattedProducts,
     })
   } catch (error) {
